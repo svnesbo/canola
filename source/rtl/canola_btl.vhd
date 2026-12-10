@@ -139,7 +139,7 @@ architecture rtl of canola_btl is
   -- Used for edge detection when not in sync
   signal s_clk_sampled_bit   : std_logic_vector(1 downto 0);
 
-  signal s_sync_jump_width : natural;
+  signal s_sync_jump_width : natural range 1 to C_SYNC_JUMP_WIDTH_MAX;
 
   -- Number of bits in a row that has been dominant (0) or recessive (1)
   signal s_dominant_bit_count  : unsigned(3 downto 0);
@@ -166,7 +166,10 @@ begin  -- architecture rtl
     if rising_edge(CLK) then
 
       -- Sync jump width should be at least one, but not greater than C_SYNC_JUMP_WIDTH_MAX
-      s_sync_jump_width <= maximum(maximum(1, to_integer(SYNC_JUMP_WIDTH)), C_SYNC_JUMP_WIDTH_MAX);
+      s_sync_jump_width <= minimum(
+                                      maximum(1, to_integer(SYNC_JUMP_WIDTH)),
+                                      C_SYNC_JUMP_WIDTH_MAX
+                                  );
 
       TIME_QUANTA_RESTART  <= '0';
 
